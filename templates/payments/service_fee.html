@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Pay Service Fee - EduVeg{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-credit-card"></i> Pay Service Fee</h4>
+            </div>
+            <div class="card-body">
+                {% if is_admin %}
+                <div class="alert alert-warning mb-3">
+                    <i class="bi bi-exclamation-triangle"></i> <strong>Admin Mode:</strong> You can record cash service fee payments.
+                    <a href="{{ url_for('payments.pay_service_fee', type='cash') }}" class="btn btn-sm btn-outline-primary ms-2">
+                        <i class="bi bi-cash-coin"></i> Record Cash Payment
+                    </a>
+                </div>
+                {% endif %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> <strong>Important:</strong> This is a non-refundable service fee required to access our loan services.
+                </div>
+                <form id="serviceFeeForm">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.amount.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text">₦</span>
+                            {{ form.amount(class="form-control") }}
+                        </div>
+                        {% if form.amount.errors %}
+                            <div class="text-danger small">{{ form.amount.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">This amount is set by the administrator.</small>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> You will be redirected to Flutterwave secure payment gateway to complete your payment.
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="button" id="payNowBtn" class="btn btn-success btn-lg">
+                            <i class="bi bi-credit-card"></i> Pay Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flutterwave Payment Modal -->
+<div class="modal fade" id="flutterwaveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Processing Payment...</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3">Redirecting to Flutterwave payment gateway...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const payBtn = document.getElementById('payNowBtn');
+    const form = document.getElementById('serviceFeeForm');
+    const amountInput = document.getElementById('amount');
+    const modal = new bootstrap.Modal(document.getElementById('flutterwaveModal'));
+    
+    // Prevent form submission - only Flutterwave payments are allowed
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        payBtn.click();
+    });
+    
+    payBtn.addEventListener('click', function() {
+        const amount = parseFloat(amountInput.value);
+        if (!amount || amount <= 0) {
+            alert('Please enter a valid amount');
+            return;
+        }
+        
+        // Show loading modal
+        modal.show();
+        
+        // Initialize Flutterwave payment
+        fetch('{{ url_for("payments.initialize_flutterwave_payment") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+            },
+            body: JSON.stringify({
+                payment_type: 'service_fee',
+                amount: amount
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            modal.hide();
+            if (data.status === 'success') {
+                // Redirect to Flutterwave payment page
+                window.location.href = data.data.link;
+            } else {
+                alert('Error: ' + (data.message || 'Failed to initialize payment'));
+            }
+        })
+        .catch(error => {
+            modal.hide();
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    });
+});
+</script>
+{% endblock %}
+

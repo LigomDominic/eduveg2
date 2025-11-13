@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Schools - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-building"></i> Schools</h2>
+    <div class="action-buttons">
+        <button onclick="window.print()" class="btn btn-info">
+            <i class="bi bi-printer"></i> Print List
+        </button>
+        <a href="{{ url_for('reports.schools_report') }}" class="btn btn-secondary" target="_blank">
+            <i class="bi bi-file-earmark-text"></i> Print Report
+        </a>
+        {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('schools.add') }}" class="btn btn-primary">
+                <i class="bi bi-plus"></i> Add School
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if schools %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>School Code</th>
+                            <th>State</th>
+                            <th>Type</th>
+                            <th>Curriculum</th>
+                            <th>Status</th>
+                            <th class="no-print">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for school in schools %}
+                        <tr>
+                            <td><a href="{{ url_for('schools.view', school_id=school.id) }}">{{ school.name }}</a></td>
+                            <td>{{ school.school_code }}</td>
+                            <td>{{ school.state }}</td>
+                            <td>{{ school.school_type }}</td>
+                            <td>{{ school.curriculum }}</td>
+                            <td>
+                                {% if school.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="no-print">
+                                <a href="{{ url_for('schools.view', school_id=school.id) }}" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>No schools found</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Loan Details - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-cash-coin"></i> Loan Details</h2>
+    <a href="{{ url_for('loans.index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Loans
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Loan Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th width="200">Loan Number:</th>
+                        <td><strong>{{ loan.loan_number }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td><span class="badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                    </tr>
+                    {% if current_user.role == 'admin' %}
+                    <tr>
+                        <th>Parent/Guardian:</th>
+                        <td>{{ loan.user.full_name }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <th>Student:</th>
+                        <td>{{ loan.student.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>School:</th>
+                        <td>{{ loan.school.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Loan Amount:</th>
+                        <td class="currency"><strong>₦{{ "{:,.2f}".format(loan.loan_amount) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Interest Rate:</th>
+                        <td>{{ loan.interest_rate }}%</td>
+                    </tr>
+                    <tr>
+                        <th>Total Amount:</th>
+                        <td class="currency"><strong>₦{{ "{:,.2f}".format(loan.total_amount) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Installment Count:</th>
+                        <td>{{ loan.installment_count }} months</td>
+                    </tr>
+                    <tr>
+                        <th>Installment Amount:</th>
+                        <td class="currency">₦{{ "{:,.2f}".format(loan.installment_amount) }}</td>
+                    </tr>
+                    <tr>
+                        <th>Amount Paid:</th>
+                        <td class="currency">₦{{ "{:,.2f}".format(loan.amount_paid) }}</td>
+                    </tr>
+                    <tr>
+                        <th>Balance:</th>
+                        <td class="currency"><strong>₦{{ "{:,.2f}".format(loan.balance) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Application Date:</th>
+                        <td>{{ loan.application_date.strftime('%B %d, %Y') }}</td>
+                    </tr>
+                    {% if loan.approval_date %}
+                    <tr>
+                        <th>Approval Date:</th>
+                        <td>{{ loan.approval_date.strftime('%B %d, %Y') }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if loan.disbursement_date %}
+                    <tr>
+                        <th>Disbursement Date:</th>
+                        <td>{{ loan.disbursement_date.strftime('%B %d, %Y') }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if loan.due_date %}
+                    <tr>
+                        <th>Due Date:</th>
+                        <td>{{ loan.due_date.strftime('%B %d, %Y') }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if loan.next_payment_due %}
+                    <tr>
+                        <th>Next Payment Due:</th>
+                        <td><strong>{{ loan.next_payment_due.strftime('%B %d, %Y') }}</strong></td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Borrower Identification</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th width="200">Means of Identification:</th>
+                        {% set borrower_id_label = identification_labels.get(loan.borrower_identification_type, (loan.borrower_identification_type or '')|replace('_', ' ')|title) %}
+                        <td>{{ borrower_id_label if loan.borrower_identification_type else 'Not provided' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Identification Number:</th>
+                        <td>{{ loan.borrower_identification_number }}</td>
+                    </tr>
+                    <tr>
+                        <th>Identification Document:</th>
+                        <td>
+                            {% if loan.borrower_identification_document %}
+                                <a href="{{ url_for('static', filename=loan.borrower_identification_document) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-file-earmark-text"></i> View Document
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Passport Photograph:</th>
+                        <td>
+                            {% if loan.borrower_passport_photo %}
+                                <img src="{{ url_for('static', filename=loan.borrower_passport_photo) }}" alt="Passport Photo" class="img-thumbnail" style="max-height: 160px;">
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Guarantor Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th width="200">Guarantor Name:</th>
+                        <td>{{ loan.guarantor_name or 'Not provided' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ loan.guarantor_address or 'Not provided' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Means of Identification:</th>
+                        {% set guarantor_id_label = identification_labels.get(loan.guarantor_identification_type, (loan.guarantor_identification_type or '')|replace('_', ' ')|title) %}
+                        <td>{{ guarantor_id_label if loan.guarantor_identification_type else 'Not provided' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Identification Number:</th>
+                        <td>{{ loan.guarantor_identification_number }}</td>
+                    </tr>
+                    <tr>
+                        <th>Identification Document:</th>
+                        <td>
+                            {% if loan.guarantor_identification_document %}
+                                <a href="{{ url_for('static', filename=loan.guarantor_identification_document) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-file-earmark-text"></i> View Document
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Payment History</h5>
+            </div>
+            <div class="card-body">
+                {% if loan.payments %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in loan.payments %}
+                                <tr>
+                                    <td><a href="{{ url_for('payments.view', payment_id=payment.id) }}">{{ payment.payment_reference }}</a></td>
+                                    <td class="currency">₦{{ "{:,.2f}".format(payment.amount) }}</td>
+                                    <td>{{ payment.payment_method|replace('_', ' ')|title }}</td>
+                                    <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                                    <td><span class="badge status-{{ payment.status }}">{{ payment.status|title }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No payments yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Actions</h5>
+            </div>
+            <div class="card-body">
+                {% if current_user.role == 'admin' %}
+                    {% if loan.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('loans.approve', loan_id=loan.id) }}" class="mb-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle"></i> Approve Loan
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('loans.reject', loan_id=loan.id) }}" class="mb-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to reject this loan?')">
+                                <i class="bi bi-x-circle"></i> Reject Loan
+                            </button>
+                        </form>
+                    {% elif loan.status == 'approved' %}
+                        <form method="POST" action="{{ url_for('loans.disburse', loan_id=loan.id) }}" class="mb-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-send"></i> Disburse Loan
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    {% if loan.status == 'active' %}
+                        <a href="{{ url_for('payments.make') }}?loan_id={{ loan.id }}" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-credit-card"></i> Make Payment
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

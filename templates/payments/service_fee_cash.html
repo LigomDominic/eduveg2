@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Record Cash Service Fee Payment - EduVeg{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="bi bi-cash-coin"></i> Record Cash Service Fee Payment</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> <strong>Admin Only:</strong> Use this form to record cash service fee payments collected from clients.
+                </div>
+                
+                <form method="POST" action="{{ url_for('payments.pay_service_fee', type='cash') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        <label class="form-label">Select User (Parent/Guardian) <span class="text-danger">*</span></label>
+                        <select name="user_id" class="form-select" required>
+                            <option value="">-- Select User --</option>
+                            {% for user in users %}
+                            <option value="{{ user.id }}" {% if request.form.get('user_id')|int == user.id %}selected{% endif %}>
+                                {{ user.full_name }} - {{ user.email }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Select the user who made the cash payment</small>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.amount.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text">₦</span>
+                            {{ form.amount(class="form-control") }}
+                        </div>
+                        {% if form.amount.errors %}
+                            <div class="text-danger small">{{ form.amount.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Service fee amount: ₦{{ "{:,.2f}".format(service_fee_amount) }}</small>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.transaction_reference.label(class="form-label") }}
+                        {{ form.transaction_reference(class="form-control") }}
+                        {% if form.transaction_reference.errors %}
+                            <div class="text-danger small">{{ form.transaction_reference.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Optional: Receipt number or reference for this cash payment</small>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control") }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger small">{{ form.notes.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('payments.list_service_fees') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Record Cash Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

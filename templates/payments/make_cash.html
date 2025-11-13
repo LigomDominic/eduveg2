@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Record Cash Payment - EduVeg{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="bi bi-cash-coin"></i> Record Cash Payment</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> <strong>Admin Only:</strong> Use this form to record cash payments collected from clients.
+                </div>
+                
+                <form method="POST" action="{{ url_for('payments.make', type='cash') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.loan_id.label(class="form-label") }}
+                        {{ form.loan_id(class="form-select") }}
+                        {% if form.loan_id.errors %}
+                            <div class="text-danger small">{{ form.loan_id.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.amount.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text">₦</span>
+                            {{ form.amount(class="form-control") }}
+                        </div>
+                        {% if form.amount.errors %}
+                            <div class="text-danger small">{{ form.amount.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Minimum: ₦100</small>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.transaction_reference.label(class="form-label") }}
+                        {{ form.transaction_reference(class="form-control") }}
+                        {% if form.transaction_reference.errors %}
+                            <div class="text-danger small">{{ form.transaction_reference.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Optional: Receipt number or reference for this cash payment</small>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control") }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger small">{{ form.notes.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('payments.index') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Record Cash Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5><i class="bi bi-credit-card"></i> Alternative: Flutterwave Payment</h5>
+                <p class="text-muted">If the client wants to pay online, use the Flutterwave payment option instead.</p>
+                <a href="{{ url_for('payments.make', type='flutterwave') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-credit-card"></i> Use Flutterwave Payment
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

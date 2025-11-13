@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Loan - EduVeg{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-cash-coin"></i> Apply for School Fee Loan</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    {{ form.interest_rate() }}
+                    {{ form.installment_count() }}
+                    <div class="mb-3">
+                        {{ form.student_id.label(class="form-label") }}
+                        {{ form.student_id(class="form-select") }}
+                        {% if form.student_id.errors %}
+                            <div class="text-danger small">{{ form.student_id.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.loan_amount.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text">₦</span>
+                            {{ form.loan_amount(class="form-control", id="loan_amount") }}
+                        </div>
+                        {% if form.loan_amount.errors %}
+                            <div class="text-danger small">{{ form.loan_amount.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Minimum: ₦1,000</small>
+                    </div>
+                    <div class="alert alert-secondary">
+                        <i class="bi bi-clock"></i> Loan repayments are fixed at <strong>{{ installment_months }} monthly installments</strong>. The system will automatically calculate the installment amount and due dates using an interest rate of <strong>{{ default_interest_rate }}%</strong>.
+                    </div>
+
+                    <div class="card border-info mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="bi bi-calculator"></i> Loan Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <p class="mb-1 text-muted">Loan Amount</p>
+                                    <h5 id="summary-loan-amount">₦0.00</h5>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p class="mb-1 text-muted">Interest Rate</p>
+                                    <h5 id="summary-interest-rate">{{ default_interest_rate }}%</h5>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p class="mb-1 text-muted">Total Repayable</p>
+                                    <h5 id="summary-total-amount">₦0.00</h5>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p class="mb-1 text-muted">Total Interest</p>
+                                    <h5 id="summary-interest-amount">₦0.00</h5>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p class="mb-1 text-muted">Monthly Installment ({{ installment_months }} months)</p>
+                                    <h5 id="summary-installment-amount">₦0.00</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="mt-4">Borrower Identification</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.identification_type.label.text }}</label>
+                            {{ form.identification_type(class="form-select") }}
+                            {% if form.identification_type.errors %}
+                                <div class="text-danger small">{{ form.identification_type.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.identification_number.label.text }}</label>
+                            {{ form.identification_number(class="form-control") }}
+                            {% if form.identification_number.errors %}
+                                <div class="text-danger small">{{ form.identification_number.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.identification_document.label.text }}</label>
+                            {{ form.identification_document(class="form-control") }}
+                            {% if form.identification_document.errors %}
+                                <div class="text-danger small">{{ form.identification_document.errors[0] }}</div>
+                            {% endif %}
+                            <small class="text-muted">Upload a clear copy of the selected ID (jpg, jpeg, png, pdf).</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.passport_photo.label.text }}</label>
+                            {{ form.passport_photo(class="form-control") }}
+                            {% if form.passport_photo.errors %}
+                                <div class="text-danger small">{{ form.passport_photo.errors[0] }}</div>
+                            {% endif %}
+                            <small class="text-muted">Upload a recent passport photograph (jpg, jpeg, png).</small>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="mt-4">Guarantor Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.guarantor_name.label.text }}</label>
+                            {{ form.guarantor_name(class="form-control") }}
+                            {% if form.guarantor_name.errors %}
+                                <div class="text-danger small">{{ form.guarantor_name.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.guarantor_address.label.text }}</label>
+                            {{ form.guarantor_address(class="form-control", rows="3") }}
+                            {% if form.guarantor_address.errors %}
+                                <div class="text-danger small">{{ form.guarantor_address.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.guarantor_identification_type.label.text }}</label>
+                            {{ form.guarantor_identification_type(class="form-select") }}
+                            {% if form.guarantor_identification_type.errors %}
+                                <div class="text-danger small">{{ form.guarantor_identification_type.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.guarantor_identification_number.label.text }}</label>
+                            {{ form.guarantor_identification_number(class="form-control") }}
+                            {% if form.guarantor_identification_number.errors %}
+                                <div class="text-danger small">{{ form.guarantor_identification_number.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-1">
+                        <label class="form-label">{{ form.guarantor_identification_document.label.text }}</label>
+                        {{ form.guarantor_identification_document(class="form-control") }}
+                        {% if form.guarantor_identification_document.errors %}
+                            <div class="text-danger small">{{ form.guarantor_identification_document.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Upload the guarantor's identification document (jpg, jpeg, png, pdf).</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Your loan application will be reviewed by our team. You will be notified once it's approved.
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('loans.index') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="button" class="btn btn-primary" id="reviewSummaryButton">
+                            <i class="bi bi-eye"></i> Review &amp; Submit
+                        </button>
+                    </div>
+
+                    <div class="modal fade" id="loanSummaryModal" tabindex="-1" aria-labelledby="loanSummaryModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="loanSummaryModalLabel"><i class="bi bi-clipboard-check"></i> Confirm Loan Application</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-2 text-muted">Please review your loan details before submitting.</p>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Loan Amount</span>
+                                            <strong id="modal-loan-amount">₦0.00</strong>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Interest Rate</span>
+                                            <strong id="modal-interest-rate">{{ default_interest_rate }}%</strong>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Total Repayable</span>
+                                            <strong id="modal-total-amount">₦0.00</strong>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Total Interest</span>
+                                            <strong id="modal-interest-amount">₦0.00</strong>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Monthly Installment ({{ installment_months }} months)</span>
+                                            <strong id="modal-installment-amount">₦0.00</strong>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Submit Application
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loanAmountInput = document.getElementById('loan_amount');
+    const reviewButton = document.getElementById('reviewSummaryButton');
+    const interestRate = {{ default_interest_rate|tojson }};
+    const installmentMonths = {{ installment_months }};
+
+    const summaryLoanAmount = document.getElementById('summary-loan-amount');
+    const summaryInterestRate = document.getElementById('summary-interest-rate');
+    const summaryTotalAmount = document.getElementById('summary-total-amount');
+    const summaryInstallmentAmount = document.getElementById('summary-installment-amount');
+    const summaryInterestAmount = document.getElementById('summary-interest-amount');
+
+    const modalLoanAmount = document.getElementById('modal-loan-amount');
+    const modalInterestRate = document.getElementById('modal-interest-rate');
+    const modalTotalAmount = document.getElementById('modal-total-amount');
+    const modalInstallmentAmount = document.getElementById('modal-installment-amount');
+    const modalInterestAmount = document.getElementById('modal-interest-amount');
+
+    const formatCurrency = (amount) => {
+        if (isNaN(amount)) {
+            amount = 0;
+        }
+        return '₦' + amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    };
+
+    const updateSummaries = () => {
+        const principal = parseFloat((loanAmountInput.value || '').replace(/,/g, '')) || 0;
+        const total = principal * (1 + (interestRate / 100));
+        const installment = installmentMonths ? total / installmentMonths : total;
+        const interestAmount = total - principal;
+
+        summaryLoanAmount.textContent = formatCurrency(principal);
+        summaryInterestRate.textContent = interestRate.toFixed(2) + '%';
+        summaryTotalAmount.textContent = formatCurrency(total);
+        summaryInstallmentAmount.textContent = formatCurrency(installment);
+        summaryInterestAmount.textContent = formatCurrency(interestAmount);
+
+        modalLoanAmount.textContent = formatCurrency(principal);
+        modalInterestRate.textContent = interestRate.toFixed(2) + '%';
+        modalTotalAmount.textContent = formatCurrency(total);
+        modalInstallmentAmount.textContent = formatCurrency(installment);
+        modalInterestAmount.textContent = formatCurrency(interestAmount);
+
+        return { principal };
+    };
+
+    loanAmountInput.addEventListener('input', updateSummaries);
+    updateSummaries();
+
+    reviewButton.addEventListener('click', function() {
+        const { principal } = updateSummaries();
+        if (principal < 1000) {
+            alert('Loan amount must be at least ₦1,000 before submission.');
+            loanAmountInput.focus();
+            return;
+        }
+        const modalElement = document.getElementById('loanSummaryModal');
+        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modalInstance.show();
+    });
+});
+</script>
+{% endblock %}
+

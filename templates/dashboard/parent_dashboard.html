@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-speedometer2"></i> My Dashboard</h2>
+    {% if not has_paid_service_fee and not pending_service_fee and (not app_settings or app_settings.parent_can_pay_service_fee) %}
+        <a href="{{ url_for('payments.pay_service_fee') }}" class="btn btn-warning">
+            <i class="bi bi-exclamation-triangle"></i> Pay Service Fee (₦{{ "{:,.2f}".format(app_settings.service_fee_amount) if app_settings and app_settings.service_fee_amount else "0.00" }})
+        </a>
+    {% endif %}
+</div>
+
+{% if pending_service_fee %}
+<div class="alert alert-info">
+    <i class="bi bi-hourglass-split"></i> <strong>Service Fee Pending:</strong> Your service fee payment of <strong>₦{{ "{:,.2f}".format(pending_service_fee.amount) }}</strong> is pending admin approval. You will be able to apply for loans once it's approved.
+    <a href="{{ url_for('payments.view_service_fee', fee_id=pending_service_fee.id) }}" class="btn btn-info btn-sm ms-2">
+        <i class="bi bi-eye"></i> View Details
+    </a>
+</div>
+{% elif not has_paid_service_fee %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> <strong>Action Required:</strong> You must pay the service fee before applying for loans.
+    {% if not app_settings or app_settings.parent_can_pay_service_fee %}
+        <a href="{{ url_for('payments.pay_service_fee') }}" class="btn btn-warning btn-sm ms-2">
+            <i class="bi bi-credit-card"></i> Pay ₦{{ "{:,.2f}".format(app_settings.service_fee_amount) if app_settings and app_settings.service_fee_amount else "0.00" }} Now
+        </a>
+    {% else %}
+        <span class="badge bg-secondary ms-2">Temporarily Disabled</span>
+    {% endif %}
+</div>
+{% else %}
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card border-primary" style="border-width: 2px;">
+            <div class="card-body text-center">
+                <h5 class="card-title"><i class="bi bi-cash-coin"></i> Need a Loan?</h5>
+                <p class="card-text">Apply for a school fee loan with flexible installment options.</p>
+                {% if not app_settings or app_settings.parent_can_apply_loans %}
+                    <a href="{{ url_for('loans.apply') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle"></i> Apply for Loan
+                    </a>
+                {% else %}
+                    <span class="badge bg-secondary">Loan applications are disabled</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card border-success" style="border-width: 2px;">
+            <div class="card-body text-center">
+                <h5 class="card-title"><i class="bi bi-credit-card-2-front"></i> Make a Payment</h5>
+                <p class="card-text">Submit your installment payment for active loans.</p>
+                {% if not app_settings or app_settings.parent_can_view_payments %}
+                    <a href="{{ url_for('payments.make') }}" class="btn btn-success btn-lg">
+                        <i class="bi bi-credit-card-2-front"></i> Make Payment
+                    </a>
+                {% else %}
+                    <span class="badge bg-secondary">Payments disabled</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-value">{{ total_loans }}</div>
+                <div class="stat-label">Total Loans</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--success-color);">{{ active_loans|length }}</div>
+                <div class="stat-label">Active Loans</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--info-color);">₦{{ "{:,.2f}".format(total_paid) }}</div>
+                <div class="stat-label">Total Paid</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--warning-color);">₦{{ "{:,.2f}".format(total_balance) }}</div>
+                <div class="stat-label">Outstanding Balance</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-people"></i> My Students</h5>
+                {% if not app_settings or app_settings.parent_can_manage_students %}
+                    <a href="{{ url_for('students.add') }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i> Add Student
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if students %}
+                    <div class="list-group">
+                        {% for student in students %}
+                        <a href="{{ url_for('students.view', student_id=student.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ student.full_name }}</h6>
+                                <small>{{ student.class_level }}</small>
+                            </div>
+                            <p class="mb-1">{{ student.school.name }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-person-plus"></i>
+                        <p>No students added yet</p>
+                        {% if not app_settings or app_settings.parent_can_manage_students %}
+                            <a href="{{ url_for('students.add') }}" class="btn btn-primary mt-3">Add Your First Student</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-calendar-check"></i> Upcoming Payments</h5>
+                {% if not app_settings or app_settings.parent_can_view_payments %}
+                    <a href="{{ url_for('payments.make') }}" class="btn btn-sm btn-success">
+                        <i class="bi bi-credit-card-2-front"></i> Make Payment
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if upcoming_payments %}
+                    <div class="list-group">
+                        {% for payment in upcoming_payments %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ payment.loan.loan_number }}</h6>
+                                <span class="currency">₦{{ "{:,.2f}".format(payment.amount) }}</span>
+                            </div>
+                            <p class="mb-1"><small>Due: {{ payment.due_date.strftime('%B %d, %Y') }}</small></p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-check-circle"></i>
+                        <p>No upcoming payments</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-receipt"></i> Service Fee Status</h5>
+                {% if not has_paid_service_fee and not pending_service_fee and (not app_settings or app_settings.parent_can_pay_service_fee) %}
+                    <a href="{{ url_for('payments.pay_service_fee') }}" class="btn btn-sm btn-warning">
+                        <i class="bi bi-credit-card"></i> Pay ₦{{ "{:,.2f}".format(app_settings.service_fee_amount) if app_settings and app_settings.service_fee_amount else "0.00" }}
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if approved_service_fee %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> <strong>Service Fee Approved!</strong>
+                        <p class="mb-0 mt-2">Your service fee payment has been approved. You can now apply for loans.</p>
+                    </div>
+                    <table class="table table-sm">
+                        <tr>
+                            <th width="150">Transaction Reference:</th>
+                            <td><strong>{{ approved_service_fee.transaction_reference }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Amount:</th>
+                            <td class="currency"><strong>₦{{ "{:,.2f}".format(approved_service_fee.amount) }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Payment Method:</th>
+                            <td>{{ approved_service_fee.payment_method|replace('_', ' ')|title if approved_service_fee.payment_method else 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Approved On:</th>
+                            <td>{{ approved_service_fee.paid_at.strftime('%B %d, %Y %I:%M %p') if approved_service_fee.paid_at else 'N/A' }}</td>
+                        </tr>
+                    </table>
+                    <a href="{{ url_for('payments.view_service_fee', fee_id=approved_service_fee.id) }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                {% elif pending_service_fee %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-hourglass-split"></i> <strong>Service Fee Pending Approval</strong>
+                        <p class="mb-0 mt-2">Your service fee payment is awaiting admin approval. You will be notified once it's approved.</p>
+                    </div>
+                    <table class="table table-sm">
+                        <tr>
+                            <th width="150">Transaction Reference:</th>
+                            <td><strong>{{ pending_service_fee.transaction_reference }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Amount:</th>
+                            <td class="currency"><strong>₦{{ "{:,.2f}".format(pending_service_fee.amount) }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Payment Method:</th>
+                            <td>{{ pending_service_fee.payment_method|replace('_', ' ')|title if pending_service_fee.payment_method else 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Submitted:</th>
+                            <td>{{ pending_service_fee.created_at.strftime('%B %d, %Y %I:%M %p') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td><span class="badge status-pending">Pending</span></td>
+                        </tr>
+                    </table>
+                    <a href="{{ url_for('payments.view_service_fee', fee_id=pending_service_fee.id) }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Service Fee Not Paid</strong>
+                        <p class="mb-0 mt-2">You need to pay the service fee of ₦{{ "{:,.2f}".format(app_settings.service_fee_amount) if app_settings and app_settings.service_fee_amount else "0.00" }} before you can apply for loans.</p>
+                        {% if not app_settings or app_settings.parent_can_pay_service_fee %}
+                            <a href="{{ url_for('payments.pay_service_fee') }}" class="btn btn-warning mt-3">
+                                <i class="bi bi-credit-card"></i> Pay ₦{{ "{:,.2f}".format(app_settings.service_fee_amount) if app_settings and app_settings.service_fee_amount else "0.00" }} Now
+                            </a>
+                        {% else %}
+                            <span class="badge bg-secondary mt-3">Service fee payments disabled</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                
+                {% if all_service_fees|length > 1 %}
+                    <hr>
+                    <h6>Service Fee History</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fee in all_service_fees %}
+                                <tr>
+                                    <td><small>{{ fee.transaction_reference }}</small></td>
+                                    <td class="currency">₦{{ "{:,.2f}".format(fee.amount) }}</td>
+                                    <td><span class="badge status-{{ fee.status }}">{{ fee.status|title }}</span></td>
+                                    <td><small>{{ fee.created_at.strftime('%Y-%m-%d') }}</small></td>
+                                    <td>
+                                        <a href="{{ url_for('payments.view_service_fee', fee_id=fee.id) }}" class="btn btn-xs btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-cash-coin"></i> My Loans</h5>
+                {% if has_paid_service_fee and (not app_settings or app_settings.parent_can_apply_loans) %}
+                    <a href="{{ url_for('loans.apply') }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-circle"></i> Apply for Loan
+                    </a>
+                {% elif has_paid_service_fee and app_settings and not app_settings.parent_can_apply_loans %}
+                    <span class="badge bg-secondary">Loan applications disabled</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if active_loans or pending_loans or completed_loans %}
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#active">Active ({{ active_loans|length }})</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#pending">Pending ({{ pending_loans|length }})</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#completed">Completed ({{ completed_loans|length }})</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content mt-3">
+                        <div class="tab-pane fade show active" id="active">
+                            {% if active_loans %}
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Loan Number</th>
+                                                <th>Student</th>
+                                                <th>Amount</th>
+                                                <th>Balance</th>
+                                                <th>Installments</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for loan in active_loans %}
+                                            <tr>
+                                                <td><a href="{{ url_for('loans.view', loan_id=loan.id) }}">{{ loan.loan_number }}</a></td>
+                                                <td>{{ loan.student.full_name }}</td>
+                                                <td class="currency">₦{{ "{:,.2f}".format(loan.loan_amount) }}</td>
+                                                <td class="currency">₦{{ "{:,.2f}".format(loan.balance) }}</td>
+                                                <td>{{ loan.installment_count }} months</td>
+                                                <td>
+                                                    {% if not app_settings or app_settings.parent_can_view_payments %}
+                                                        <a href="{{ url_for('payments.make') }}?loan_id={{ loan.id }}" class="btn btn-sm btn-success">
+                                                            <i class="bi bi-credit-card"></i> Pay
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">Disabled</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <p>No active loans</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="tab-pane fade" id="pending">
+                            {% if pending_loans %}
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Loan Number</th>
+                                                <th>Student</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
+                                                <th>Applied</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for loan in pending_loans %}
+                                            <tr>
+                                                <td><a href="{{ url_for('loans.view', loan_id=loan.id) }}">{{ loan.loan_number }}</a></td>
+                                                <td>{{ loan.student.full_name }}</td>
+                                                <td class="currency">₦{{ "{:,.2f}".format(loan.loan_amount) }}</td>
+                                                <td><span class="badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                                                <td>{{ loan.application_date.strftime('%Y-%m-%d') }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <p>No pending loans</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="tab-pane fade" id="completed">
+                            {% if completed_loans %}
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Loan Number</th>
+                                                <th>Student</th>
+                                                <th>Amount</th>
+                                                <th>Completed</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for loan in completed_loans %}
+                                            <tr>
+                                                <td><a href="{{ url_for('loans.view', loan_id=loan.id) }}">{{ loan.loan_number }}</a></td>
+                                                <td>{{ loan.student.full_name }}</td>
+                                                <td class="currency">₦{{ "{:,.2f}".format(loan.loan_amount) }}</td>
+                                                <td>{{ loan.updated_at.strftime('%Y-%m-%d') }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <p>No completed loans</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-cash-coin"></i>
+                        <p>No loans yet</p>
+                        {% if has_paid_service_fee and (not app_settings or app_settings.parent_can_apply_loans) %}
+                            <a href="{{ url_for('loans.apply') }}" class="btn btn-primary mt-3">Apply for Your First Loan</a>
+                        {% elif has_paid_service_fee and app_settings and not app_settings.parent_can_apply_loans %}
+                            <span class="badge bg-secondary mt-3">Loan applications disabled</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

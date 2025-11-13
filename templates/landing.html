@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}EduVeg | Empowering School Fee Financing{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set settings = app_settings %}
+{% set hero_title = settings.landing_hero_title if settings else 'Flexible School Fee Financing for Families Across Nigeria' %}
+{% set hero_subtitle = settings.landing_hero_subtitle if settings else 'EduVeg helps parents, schools, and financial partners collaborate to make education affordable through structured loan plans, real-time tracking, and transparent approvals.' %}
+{% set primary_label = settings.landing_primary_cta_label if settings and settings.landing_primary_cta_label else 'Get Started' %}
+{% set primary_url = settings.landing_primary_cta_url if settings and settings.landing_primary_cta_url else url_for('auth.register') %}
+{% if not primary_url.startswith('http') %}
+    {% set primary_url = primary_url if primary_url.startswith('/') else '/' ~ primary_url %}
+{% endif %}
+{% set secondary_label = settings.landing_secondary_cta_label if settings and settings.landing_secondary_cta_label else 'Parent / School Login' %}
+{% set secondary_url = settings.landing_secondary_cta_url if settings and settings.landing_secondary_cta_url else url_for('auth.login') %}
+{% if not secondary_url.startswith('http') %}
+    {% set secondary_url = secondary_url if secondary_url.startswith('/') else '/' ~ secondary_url %}
+{% endif %}
+{% set hero_image_path = settings.landing_hero_image if settings and settings.landing_hero_image else 'images/hero-illustration.svg' %}
+{% set hero_image_url = url_for('static', filename=hero_image_path) %}
+{% set support_email = settings.landing_support_email if settings and settings.landing_support_email else 'hello@eduveg.com' %}
+{% set support_phone = settings.landing_support_phone if settings and settings.landing_support_phone else '+234 800 000 0000' %}
+{% set feature_parent_title = settings.landing_feature_parent_title if settings and settings.landing_feature_parent_title else 'Smart Financing for Parents' %}
+{% set feature_parent_text = settings.landing_feature_parent_text if settings and settings.landing_feature_parent_text else 'Apply for tailored school fee loans, monitor approvals, and manage repayments with transparent schedules and instant notifications.' %}
+{% set feature_school_title = settings.landing_feature_school_title if settings and settings.landing_feature_school_title else 'Operational Clarity for Schools' %}
+{% set feature_school_text = settings.landing_feature_school_text if settings and settings.landing_feature_school_text else 'School administrators access consolidated dashboards for student enrollment, pending fees, approved loans, and detailed payment histories.' %}
+{% set feature_finance_title = settings.landing_feature_finance_title if settings and settings.landing_feature_finance_title else 'Risk Visibility for Finance Teams' %}
+{% set feature_finance_text = settings.landing_feature_finance_text if settings and settings.landing_feature_finance_text else 'Admin tools ensure compliance, configurable service-fee policies, interest rate control, and printable audit-ready reports.' %}
+{% set clients_intro = settings.landing_clients_intro if settings and settings.landing_clients_intro else "EduVeg empowers the key players in Nigeria's education ecosystem with tools designed for transparency and growth." %}
+{% set clients_parent_text = settings.landing_clients_parent_text if settings and settings.landing_clients_parent_text else "Parents and guardians seeking flexible payment options and insight into their children's school finances." %}
+{% set clients_school_text = settings.landing_clients_school_text if settings and settings.landing_clients_school_text else 'Private and mission schools looking for structured approval workflows and reliable cashflow management.' %}
+{% set clients_finance_text = settings.landing_clients_finance_text if settings and settings.landing_clients_finance_text else 'Microfinance institutions and lending cooperatives delivering education-focused credit products.' %}
+{% set capability_one_text = settings.landing_capability_one_text if settings and settings.landing_capability_one_text else 'Real-time status tracking for service fees, loan approvals, and repayment milestones.' %}
+{% set capability_two_text = settings.landing_capability_two_text if settings and settings.landing_capability_two_text else 'Print-ready receipts and reports for regulatory audits and financial planning.' %}
+{% set capability_three_text = settings.landing_capability_three_text if settings and settings.landing_capability_three_text else 'Configurable service fee and interest policies to match your organizational goals.' %}
+{% set contact_headline = settings.landing_contact_headline if settings and settings.landing_contact_headline else 'Ready to transform school fee financing?' %}
+{% set contact_subheadline = settings.landing_contact_subheadline if settings and settings.landing_contact_subheadline else 'Create your EduVeg account in minutes and start supporting more families today.' %}
+{% set support_email_href = 'mailto:' ~ support_email %}
+{% set support_phone_href = 'tel:' ~ support_phone|replace(' ', '') %}
+
+<section class="hero-section text-center text-md-start">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-5 fw-bold text-white">{{ hero_title }}</h1>
+                <p class="lead text-white-50 mt-3">{{ hero_subtitle }}</p>
+                <div class="mt-4 d-flex flex-column flex-sm-row gap-3">
+                    <a href="{{ primary_url }}" class="btn btn-warning btn-lg">
+                        <i class="bi bi-person-plus"></i> {{ primary_label }}
+                    </a>
+                    <a href="{{ secondary_url }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> {{ secondary_label }}
+                    </a>
+                </div>
+                <p class="small text-white-50 mt-3">Need help? <a href="#contact" class="text-warning text-decoration-none">Contact our support team</a>.</p>
+            </div>
+            <div class="col-md-6 text-center mt-5 mt-md-0">
+                <div class="hero-illustration shadow-lg">
+                    <img src="{{ hero_image_url }}" alt="EduVeg Illustration" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light" id="about">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-warning text-dark text-uppercase">Why EduVeg</span>
+            <h2 class="mt-3 fw-bold">A Connected Platform for Schools, Parents &amp; Finance Partners</h2>
+            <p class="text-muted">{{ clients_intro }}</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="feature-card h-100 p-4">
+                    <div class="icon-wrap bg-primary text-white mb-3">
+                        <i class="bi bi-credit-card-2-front"></i>
+                    </div>
+                    <h5 class="fw-bold">{{ feature_parent_title }}</h5>
+                    <p class="text-muted">{{ feature_parent_text }}</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="feature-card h-100 p-4">
+                    <div class="icon-wrap bg-warning text-dark mb-3">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <h5 class="fw-bold">{{ feature_school_title }}</h5>
+                    <p class="text-muted">{{ feature_school_text }}</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="feature-card h-100 p-4">
+                    <div class="icon-wrap bg-success text-white mb-3">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5 class="fw-bold">{{ feature_finance_title }}</h5>
+                    <p class="text-muted">{{ feature_finance_text }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" id="clients">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <h2 class="fw-bold">Who We Serve</h2>
+                <p class="text-muted">{{ clients_intro }}</p>
+                <ul class="list-unstyled mt-4">
+                    <li class="d-flex align-items-start mb-3">
+                        <span class="badge bg-primary me-3">Parents</span>
+                        <p class="mb-0">{{ clients_parent_text }}</p>
+                    </li>
+                    <li class="d-flex align-items-start mb-3">
+                        <span class="badge bg-warning text-dark me-3">Schools</span>
+                        <p class="mb-0">{{ clients_school_text }}</p>
+                    </li>
+                    <li class="d-flex align-items-start mb-3">
+                        <span class="badge bg-success me-3">Finance Partners</span>
+                        <p class="mb-0">{{ clients_finance_text }}</p>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3">Key Capabilities</h5>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="card-icon bg-primary text-white me-3"><i class="bi bi-clock-history"></i></div>
+                            <p class="mb-0">{{ capability_one_text }}</p>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="card-icon bg-warning text-dark me-3"><i class="bi bi-printer"></i></div>
+                            <p class="mb-0">{{ capability_two_text }}</p>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="card-icon bg-success text-white me-3"><i class="bi bi-gear"></i></div>
+                            <p class="mb-0">{{ capability_three_text }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-primary text-white" id="contact">
+    <div class="container text-center">
+        <h2 class="fw-bold">{{ contact_headline }}</h2>
+        <p class="lead text-white-50">{{ contact_subheadline }}</p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-4">
+            <a href="{{ support_email_href }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-envelope"></i> {{ support_email }}
+            </a>
+            <a href="{{ support_phone_href }}" class="btn btn-warning btn-lg">
+                <i class="bi bi-telephone"></i> {{ support_phone }}
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

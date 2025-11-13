@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Application Settings - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-gear"></i> Application Settings</h2>
+    <div class="action-buttons">
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Feature Access Control</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('settings.index') }}" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted mb-3">Parent Portal</h6>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.parent_can_view_loans(class_='form-check-input', id='parent_can_view_loans') }}
+                            <label class="form-check-label" for="parent_can_view_loans">Allow parents to view their loans</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.parent_can_apply_loans(class_='form-check-input', id='parent_can_apply_loans') }}
+                            <label class="form-check-label" for="parent_can_apply_loans">Allow parents to apply for new loans</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.parent_can_manage_students(class_='form-check-input', id='parent_can_manage_students') }}
+                            <label class="form-check-label" for="parent_can_manage_students">Allow parents to add and manage students</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.parent_can_view_payments(class_='form-check-input', id='parent_can_view_payments') }}
+                            <label class="form-check-label" for="parent_can_view_payments">Allow parents to view payments and receipts</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.parent_can_pay_service_fee(class_='form-check-input', id='parent_can_pay_service_fee') }}
+                            <label class="form-check-label" for="parent_can_pay_service_fee">Allow parents to pay service fees</label>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted mb-3">School Admin Portal</h6>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.school_admin_can_view_loans(class_='form-check-input', id='school_admin_can_view_loans') }}
+                            <label class="form-check-label" for="school_admin_can_view_loans">Allow school admins to view loans for their school</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.school_admin_can_view_students(class_='form-check-input', id='school_admin_can_view_students') }}
+                            <label class="form-check-label" for="school_admin_can_view_students">Allow school admins to view students in their school</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.school_admin_can_manage_school(class_='form-check-input', id='school_admin_can_manage_school') }}
+                            <label class="form-check-label" for="school_admin_can_manage_school">Allow school admins to update school profile</label>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted mb-3">General</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="service_fee_amount">Service Fee Amount (₦)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₦</span>
+                                    {{ form.service_fee_amount(class_='form-control', id='service_fee_amount') }}
+                                </div>
+                                {% if form.service_fee_amount.errors %}
+                                    <div class="text-danger small">{{ form.service_fee_amount.errors[0] }}</div>
+                                {% endif %}
+                                <small class="text-muted">Parents will be charged this amount when paying the service fee.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="default_interest_rate">Default Interest Rate (%)</label>
+                                <div class="input-group">
+                                    {{ form.default_interest_rate(class_='form-control', id='default_interest_rate') }}
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                {% if form.default_interest_rate.errors %}
+                                    <div class="text-danger small">{{ form.default_interest_rate.errors[0] }}</div>
+                                {% endif %}
+                                <small class="text-muted">This rate applies to new loan applications.</small>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            {{ form.maintenance_mode(class_='form-check-input', id='maintenance_mode') }}
+                            <label class="form-check-label" for="maintenance_mode">Enable maintenance mode (shows maintenance notice to non-admin users)</label>
+                        </div>
+                        <div class="alert alert-info mt-3">
+                            <small><i class="bi bi-info-circle"></i> When maintenance mode is enabled, only administrators can access the platform. Other users will see a maintenance notice.</small>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mt-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="bi bi-window"></i> Landing Page Content</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Hero Title</label>
+                                    {{ form.landing_hero_title(class_='form-control') }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Hero Subtitle</label>
+                                    {{ form.landing_hero_subtitle(class_='form-control', rows=3) }}
+                                </div>
+                            </div>
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-6">
+                                    <label class="form-label">Primary CTA Label</label>
+                                    {{ form.landing_primary_cta_label(class_='form-control') }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Primary CTA URL</label>
+                                    {{ form.landing_primary_cta_url(class_='form-control', placeholder='/auth/register or https://example.com') }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Secondary CTA Label</label>
+                                    {{ form.landing_secondary_cta_label(class_='form-control') }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Secondary CTA URL</label>
+                                    {{ form.landing_secondary_cta_url(class_='form-control', placeholder='/auth/login') }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Support Email</label>
+                                    {{ form.landing_support_email(class_='form-control', placeholder='hello@eduveg.com') }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Support Phone</label>
+                                    {{ form.landing_support_phone(class_='form-control', placeholder='+234 800 000 0000') }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Parent Feature Title</label>
+                                    {{ form.landing_feature_parent_title(class_='form-control') }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">School Feature Title</label>
+                                    {{ form.landing_feature_school_title(class_='form-control') }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Finance Feature Title</label>
+                                    {{ form.landing_feature_finance_title(class_='form-control') }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Parent Feature Description</label>
+                                    {{ form.landing_feature_parent_text(class_='form-control', rows=3) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">School Feature Description</label>
+                                    {{ form.landing_feature_school_text(class_='form-control', rows=3) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Finance Feature Description</label>
+                                    {{ form.landing_feature_finance_text(class_='form-control', rows=3) }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="mb-3">
+                                <label class="form-label">Clients Intro</label>
+                                {{ form.landing_clients_intro(class_='form-control', rows=2) }}
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Parents Audience Description</label>
+                                    {{ form.landing_clients_parent_text(class_='form-control', rows=3) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Schools Audience Description</label>
+                                    {{ form.landing_clients_school_text(class_='form-control', rows=3) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Finance Partners Audience Description</label>
+                                    {{ form.landing_clients_finance_text(class_='form-control', rows=3) }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Key Capability #1</label>
+                                    {{ form.landing_capability_one_text(class_='form-control', rows=3) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Key Capability #2</label>
+                                    {{ form.landing_capability_two_text(class_='form-control', rows=3) }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Key Capability #3</label>
+                                    {{ form.landing_capability_three_text(class_='form-control', rows=3) }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label class="form-label">Contact Headline</label>
+                                    {{ form.landing_contact_headline(class_='form-control') }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Contact Subheadline</label>
+                                    {{ form.landing_contact_subheadline(class_='form-control', rows=3) }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-6">
+                                    <label class="form-label">Hero Illustration Image</label>
+                                    {{ form.landing_hero_image(class_='form-control') }}
+                                    <small class="text-muted">Recommended size: at least 800px wide. Supported formats: jpg, jpeg, png, gif, svg.</small>
+                                </div>
+                                <div class="col-md-6 text-center">
+                                    <div class="p-3 border rounded bg-light">
+                                        <p class="fw-semibold mb-2">Current Hero Image</p>
+                                        {% if settings.landing_hero_image %}
+                                            <img src="{{ url_for('static', filename=settings.landing_hero_image) }}" alt="Current hero image" class="img-fluid rounded shadow-sm" style="max-height: 220px;">
+                                        {% else %}
+                                            <img src="{{ url_for('static', filename='images/hero-illustration.svg') }}" alt="Default hero" class="img-fluid rounded shadow-sm" style="max-height: 220px;">
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mt-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="bi bi-envelope"></i> Email Notification Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="form-check form-switch mb-3">
+                                    {{ form.email_notifications_enabled(class_='form-check-input', id='email_notifications_enabled') }}
+                                    <label class="form-check-label" for="email_notifications_enabled">
+                                        <strong>Enable Email Notifications</strong>
+                                    </label>
+                                </div>
+                                <small class="text-muted">When disabled, no email notifications will be sent, regardless of individual settings below.</small>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-uppercase text-muted mb-3">Notification Types</h6>
+                                <div class="form-check form-switch mb-2">
+                                    {{ form.email_send_welcome(class_='form-check-input', id='email_send_welcome') }}
+                                    <label class="form-check-label" for="email_send_welcome">Send welcome email when users register</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    {{ form.email_send_payment_confirmation(class_='form-check-input', id='email_send_payment_confirmation') }}
+                                    <label class="form-check-label" for="email_send_payment_confirmation">Send payment confirmation emails</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    {{ form.email_send_loan_approval(class_='form-check-input', id='email_send_loan_approval') }}
+                                    <label class="form-check-label" for="email_send_loan_approval">Send loan approval notification emails</label>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-uppercase text-muted mb-3">Email Configuration</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="email_from_name">From Name</label>
+                                        {{ form.email_from_name(class_='form-control', id='email_from_name', placeholder='EduVeg') }}
+                                        <small class="text-muted">The display name shown in email clients</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="email_from_address">From Address</label>
+                                        {{ form.email_from_address(class_='form-control', id='email_from_address', placeholder='noreply@eduveg.com') }}
+                                        {% if form.email_from_address.errors %}
+                                            <div class="text-danger small">{{ form.email_from_address.errors[0] }}</div>
+                                        {% endif %}
+                                        <small class="text-muted">The email address used as sender</small>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label" for="email_reply_to">Reply-To Address</label>
+                                        {{ form.email_reply_to(class_='form-control', id='email_reply_to', placeholder='support@eduveg.com') }}
+                                        {% if form.email_reply_to.errors %}
+                                            <div class="text-danger small">{{ form.email_reply_to.errors[0] }}</div>
+                                        {% endif %}
+                                        <small class="text-muted">Where replies to notifications should be sent</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-uppercase text-muted mb-3">Email Message Bodies</h6>
+                                <p class="text-muted small mb-3">Customize the message body for each email type. Leave empty to use default messages. You can use HTML formatting.</p>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label" for="email_welcome_body">Welcome Email Message Body</label>
+                                    {{ form.email_welcome_body(class_='form-control', id='email_welcome_body', placeholder='Custom message for welcome emails...') }}
+                                    <small class="text-muted">Available variables: <code>{{ "{{ user.full_name }}" }}</code>, <code>{{ "{{ user.email }}" }}</code>, <code>{{ "{{ user.phone }}" }}</code></small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label" for="email_payment_confirmation_body">Payment Confirmation Email Message Body</label>
+                                    {{ form.email_payment_confirmation_body(class_='form-control', id='email_payment_confirmation_body', placeholder='Custom message for payment confirmation emails...') }}
+                                    <small class="text-muted">Available variables: <code>{{ "{{ user.full_name }}" }}</code>, <code>{{ "{{ payment.amount }}" }}</code>, <code>{{ "{{ payment.payment_reference }}" }}</code>, <code>{{ "{{ payment_type }}" }}</code></small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label" for="email_loan_approval_body">Loan Approval Email Message Body</label>
+                                    {{ form.email_loan_approval_body(class_='form-control', id='email_loan_approval_body', placeholder='Custom message for loan approval emails...') }}
+                                    <small class="text-muted">Available variables: <code>{{ "{{ user.full_name }}" }}</code>, <code>{{ "{{ loan.loan_number }}" }}</code>, <code>{{ "{{ loan.loan_amount }}" }}</code>, <code>{{ "{{ loan.installment_amount }}" }}</code></small>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info mt-3">
+                                <small><i class="bi bi-info-circle"></i> <strong>Note:</strong> Email server configuration (SMTP settings) must be configured in your <code>.env</code> file. These settings only control notification preferences and sender information. Custom message bodies support HTML formatting.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Current Status</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Parent Loans
+                        <span class="badge bg-{{ 'success' if settings.parent_can_view_loans else 'secondary' }}">{{ 'Enabled' if settings.parent_can_view_loans else 'Disabled' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Parent Applications
+                        <span class="badge bg-{{ 'success' if settings.parent_can_apply_loans else 'secondary' }}">{{ 'Enabled' if settings.parent_can_apply_loans else 'Disabled' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Parent Students
+                        <span class="badge bg-{{ 'success' if settings.parent_can_manage_students else 'secondary' }}">{{ 'Enabled' if settings.parent_can_manage_students else 'Disabled' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        School Loans
+                        <span class="badge bg-{{ 'success' if settings.school_admin_can_view_loans else 'secondary' }}">{{ 'Enabled' if settings.school_admin_can_view_loans else 'Disabled' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        School Students
+                        <span class="badge bg-{{ 'success' if settings.school_admin_can_view_students else 'secondary' }}">{{ 'Enabled' if settings.school_admin_can_view_students else 'Disabled' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Service Fee Amount
+                        <span class="badge bg-primary">₦{{ "{:,.2f}".format(settings.service_fee_amount or 0) }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Interest Rate
+                        <span class="badge bg-primary">{{ "{:.2f}".format(settings.default_interest_rate or 0) }}%</span>
+                    </li>
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Hero Title</span>
+                            <span class="text-truncate ms-3" style="max-width: 180px;" title="{{ settings.landing_hero_title }}">{{ settings.landing_hero_title }}</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Support Email
+                        <span class="badge bg-secondary">{{ settings.landing_support_email }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Support Phone
+                        <span class="badge bg-secondary">{{ settings.landing_support_phone }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Maintenance Mode
+                        <span class="badge bg-{{ 'danger' if settings.maintenance_mode else 'success' }}">{{ 'Active' if settings.maintenance_mode else 'Off' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Email Notifications
+                        <span class="badge bg-{{ 'success' if settings.email_notifications_enabled else 'secondary' }}">{{ 'Enabled' if settings.email_notifications_enabled else 'Disabled' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Welcome Emails
+                        <span class="badge bg-{{ 'success' if settings.email_send_welcome else 'secondary' }}">{{ 'On' if settings.email_send_welcome else 'Off' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Payment Confirmations
+                        <span class="badge bg-{{ 'success' if settings.email_send_payment_confirmation else 'secondary' }}">{{ 'On' if settings.email_send_payment_confirmation else 'Off' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Loan Approvals
+                        <span class="badge bg-{{ 'success' if settings.email_send_loan_approval else 'secondary' }}">{{ 'On' if settings.email_send_loan_approval else 'Off' }}</span>
+                    </li>
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>From Address</span>
+                            <span class="text-truncate ms-3" style="max-width: 180px;" title="{{ settings.email_from_address or 'Not set' }}">{{ settings.email_from_address or 'Not set' }}</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Reports Management - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-file-earmark-text"></i> Reports Management</h2>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="mb-4">
+    <a href="{{ url_for('reports.send_report') }}" class="btn btn-success btn-lg">
+        <i class="bi bi-envelope-paper"></i> Send Report via Email
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-credit-card"></i> Payment Reports</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate and print payment reports for all transactions.</p>
+                <a href="{{ url_for('reports.payments_report') }}" class="btn btn-primary" target="_blank">
+                    <i class="bi bi-printer"></i> Print Payments Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-building"></i> Schools Report</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate and print a complete list of all schools.</p>
+                <a href="{{ url_for('reports.schools_report') }}" class="btn btn-primary" target="_blank">
+                    <i class="bi bi-printer"></i> Print Schools Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-people"></i> Students Report</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate and print a complete list of all students.</p>
+                <a href="{{ url_for('reports.students_report') }}" class="btn btn-primary" target="_blank">
+                    <i class="bi bi-printer"></i> Print Students Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-person-badge"></i> Parents/Users Report</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate and print a complete list of all parents and users.</p>
+                <a href="{{ url_for('reports.parents_report') }}" class="btn btn-primary" target="_blank">
+                    <i class="bi bi-printer"></i> Print Parents Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-cash-coin"></i> Loans Report</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate and print a complete list of all loans.</p>
+                <a href="{{ url_for('reports.loans_report') }}" class="btn btn-primary" target="_blank">
+                    <i class="bi bi-printer"></i> Print Loans Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-receipt"></i> Service Fees Report</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate and print a complete list of all service fee payments.</p>
+                <a href="{{ url_for('reports.service_fees_report') }}" class="btn btn-primary" target="_blank">
+                    <i class="bi bi-printer"></i> Print Service Fees Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

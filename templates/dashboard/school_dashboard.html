@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}School Portal - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-building"></i> School Portal - {{ school.name }}</h2>
+</div>
+
+<div class="row">
+    {% if not app_settings or app_settings.school_admin_can_view_students %}
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">{{ total_students }}</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if not app_settings or app_settings.school_admin_can_view_loans %}
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card info">
+                <div class="card-body">
+                    <div class="stat-value" style="color: var(--info-color);">{{ total_loans }}</div>
+                    <div class="stat-label">Total Loans</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card success">
+                <div class="card-body">
+                    <div class="stat-value" style="color: var(--success-color);">{{ active_loans|length }}</div>
+                    <div class="stat-label">Active Loans</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card stat-card warning">
+                <div class="card-body">
+                    <div class="stat-value" style="color: var(--warning-color);">{{ pending_loans|length }}</div>
+                    <div class="stat-label">Pending Loans</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% if not app_settings or app_settings.school_admin_can_view_loans %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-cash-coin"></i> Recent Loan Applications</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_loans %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Loan Number</th>
+                                        <th>Student</th>
+                                        <th>Parent</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Applied</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for loan in recent_loans %}
+                                    <tr>
+                                        <td><a href="{{ url_for('loans.view', loan_id=loan.id) }}">{{ loan.loan_number }}</a></td>
+                                        <td>{{ loan.student.full_name }}</td>
+                                        <td>{{ loan.user.full_name }}</td>
+                                        <td class="currency">₦{{ "{:,.2f}".format(loan.loan_amount) }}</td>
+                                        <td><span class="badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                                        <td>{{ loan.application_date.strftime('%Y-%m-%d') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <p>No loan applications yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if not app_settings or app_settings.school_admin_can_view_students %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-people"></i> School Students</h5>
+                </div>
+                <div class="card-body">
+                    {% if school_students %}
+                        <div class="list-group">
+                            {% for student in school_students %}
+                            <a href="{{ url_for('students.view', student_id=student.id) }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ student.full_name }}</h6>
+                                    <small>{{ student.class_level }}</small>
+                                </div>
+                                <p class="mb-1">Parent: {{ student.parent.full_name }}</p>
+                                <small>Admission: {{ student.admission_number or 'N/A' }}</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% if school_students|length >= 10 %}
+                            <div class="mt-3 text-center">
+                                <a href="{{ url_for('students.index') }}?school_id={{ school.id }}" class="btn btn-sm btn-primary">
+                                    View All Students
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <p>No students registered yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% if app_settings and not app_settings.school_admin_can_view_loans and not app_settings.school_admin_can_view_students %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Access to loan and student information has been disabled by the administrator.
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> School Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table">
+                            <tr>
+                                <th width="200">School Name:</th>
+                                <td><strong>{{ school.name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>School Code:</th>
+                                <td>{{ school.school_code }}</td>
+                            </tr>
+                            <tr>
+                                <th>Address:</th>
+                                <td>{{ school.address }}</td>
+                            </tr>
+                            <tr>
+                                <th>State:</th>
+                                <td>{{ school.state }}</td>
+                            </tr>
+                            {% if school.lga %}
+                            <tr>
+                                <th>LGA:</th>
+                                <td>{{ school.lga }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table">
+                            <tr>
+                                <th width="200">School Type:</th>
+                                <td>{{ school.school_type }}</td>
+                            </tr>
+                            <tr>
+                                <th>Curriculum:</th>
+                                <td>{{ school.curriculum }}</td>
+                            </tr>
+                            {% if school.phone %}
+                            <tr>
+                                <th>Phone:</th>
+                                <td>{{ school.phone }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if school.email %}
+                            <tr>
+                                <th>Email:</th>
+                                <td>{{ school.email }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <th>Status:</th>
+                                <td>
+                                    {% if school.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

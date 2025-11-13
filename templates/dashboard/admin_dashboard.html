@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-value">{{ total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card lemon">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--lemon-dark);">{{ total_schools }}</div>
+                <div class="stat-label">Total Schools</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--info-color);">{{ total_loans }}</div>
+                <div class="stat-label">Total Loans</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--success-color);">{{ active_loans }}</div>
+                <div class="stat-label">Active Loans</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--warning-color);">{{ pending_loans }}</div>
+                <div class="stat-label">Pending Loans</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--warning-color);">{{ pending_service_fees_count }}</div>
+                <div class="stat-label">Pending Service Fees</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--success-color);">₦{{ "{:,.2f}".format(total_payments) }}</div>
+                <div class="stat-label">Total Payments Received</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="stat-value" style="color: var(--info-color);">₦{{ "{:,.2f}".format(total_service_fees) }}</div>
+                <div class="stat-label">Total Service Fees</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-cash-coin"></i> Recent Loans</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_loans %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Loan Number</th>
+                                    <th>Student</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan in recent_loans %}
+                                <tr>
+                                    <td><a href="{{ url_for('loans.view', loan_id=loan.id) }}">{{ loan.loan_number }}</a></td>
+                                    <td>{{ loan.student.full_name }}</td>
+                                    <td class="currency">₦{{ "{:,.2f}".format(loan.loan_amount) }}</td>
+                                    <td><span class="badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No loans yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-credit-card"></i> Recent Payments</h5>
+            </div>
+            <div class="card-body">
+                        {% if recent_payments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in recent_payments %}
+                                <tr>
+                                    <td><a href="{{ url_for('payments.view', payment_id=payment.id) }}">{{ payment.payment_reference }}</a></td>
+                                    <td class="currency">₦{{ "{:,.2f}".format(payment.amount) }}</td>
+                                    <td><span class="badge status-{{ payment.status }}">{{ payment.status|title }}</span></td>
+                                    <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No payments yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-people"></i> User Management</h5>
+                <a href="{{ url_for('profile.list_users') }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-list-ul"></i> Manage All Users
+                </a>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">View and manage all user accounts, update profiles, and perform administrative tasks.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-receipt"></i> Pending Service Fee Payments</h5>
+                <a href="{{ url_for('payments.list_service_fees') }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-list-ul"></i> View All Service Fees
+                </a>
+            </div>
+            <div class="card-body">
+                {% if pending_service_fees %}
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>{{ pending_service_fees_count }}</strong> service fee payment(s) pending approval. Users cannot apply for loans until their service fee is approved.
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Transaction Reference</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Payment Method</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for service_fee in pending_service_fees %}
+                                <tr>
+                                    <td><strong>{{ service_fee.transaction_reference }}</strong></td>
+                                    <td>{{ service_fee.user.full_name }}<br><small class="text-muted">{{ service_fee.user.email }}</small></td>
+                                    <td class="currency"><strong>₦{{ "{:,.2f}".format(service_fee.amount) }}</strong></td>
+                                    <td>{{ service_fee.payment_method|replace('_', ' ')|title }}</td>
+                                    <td>{{ service_fee.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td><span class="badge status-{{ service_fee.status }}">{{ service_fee.status|title }}</span></td>
+                                    <td>
+                                        <a href="{{ url_for('payments.view_service_fee', fee_id=service_fee.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Review
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-check-circle text-success"></i>
+                        <p>No pending service fee payments</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

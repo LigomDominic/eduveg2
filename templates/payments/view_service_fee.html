@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Service Fee Payment - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-credit-card"></i> Service Fee Payment</h2>
+    <div class="action-buttons">
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer"></i> Print Receipt
+        </button>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Print Header (only shows when printing) -->
+<div class="print-header" style="display: none;">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Service Fee Receipt</h1>
+    <p>School Fee Lending Platform</p>
+    <p>Transaction Reference: {{ service_fee.transaction_reference }}</p>
+    {% if service_fee.status == 'paid' %}
+    <div style="text-align: center; margin: 20px 0;">
+        <img src="{{ url_for('payments.service_fee_qr_code', fee_id=service_fee.id) }}" 
+             alt="Service Fee QR Code" 
+             style="max-width: 150px; border: 2px solid #000; padding: 5px; background: white;">
+        <p style="font-size: 10px; margin-top: 5px;">Scan to verify payment</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Payment Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    {% if current_user.role == 'admin' %}
+                    <tr>
+                        <th width="200">User:</th>
+                        <td><strong>{{ service_fee.user.full_name }}</strong><br><small class="text-muted">{{ service_fee.user.email }}</small></td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <th width="200">Transaction Reference:</th>
+                        <td><strong>{{ service_fee.transaction_reference }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            <span class="badge status-{{ service_fee.status }}">{{ service_fee.status|title }}</span>
+                            <span class="print-status" style="display: none;">{{ service_fee.status|title }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Amount:</th>
+                        <td class="currency"><strong>₦{{ "{:,.2f}".format(service_fee.amount) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Payment Method:</th>
+                        <td>{{ service_fee.payment_method|replace('_', ' ')|title if service_fee.payment_method else 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Created:</th>
+                        <td>{{ service_fee.created_at.strftime('%B %d, %Y %I:%M %p') }}</td>
+                    </tr>
+                    {% if service_fee.paid_at %}
+                    <tr>
+                        <th>Paid At:</th>
+                        <td>{{ service_fee.paid_at.strftime('%B %d, %Y %I:%M %p') }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+        
+        {% if service_fee.status == 'paid' %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="bi bi-qr-code-scan"></i> Payment QR Code</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted">Scan this QR code to quickly access payment information</p>
+                <img src="{{ url_for('payments.service_fee_qr_code', fee_id=service_fee.id) }}" 
+                     alt="Service Fee QR Code" 
+                     class="img-fluid" 
+                     style="max-width: 250px; border: 2px solid #003366; padding: 10px; background: white;">
+                <p class="mt-3 small text-muted">
+                    {% if service_fee.transaction_reference %}
+                    <strong>Transaction Reference:</strong> {{ service_fee.transaction_reference }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Print Footer -->
+        <div class="print-footer" style="display: none;">
+            <p>This is a computer-generated receipt. For inquiries, contact EduVeg support.</p>
+        </div>
+    </div>
+    <div class="col-md-4 no-print">
+        {% if current_user.role == 'admin' and service_fee.status == 'pending' %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Verify Payment</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('payments.verify_service_fee', fee_id=service_fee.id) }}" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" name="action" value="approve" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> Approve Payment
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('payments.verify_service_fee', fee_id=service_fee.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to reject this payment?')">
+                        <i class="bi bi-x-circle"></i> Reject Payment
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Show print header and footer when printing
+window.addEventListener('beforeprint', function() {
+    document.querySelector('.print-header').style.display = 'block';
+    document.querySelector('.print-footer').style.display = 'block';
+    // Show print-status spans
+    document.querySelectorAll('.print-status').forEach(function(el) {
+        el.style.display = 'inline';
+    });
+});
+window.addEventListener('afterprint', function() {
+    document.querySelector('.print-header').style.display = 'none';
+    document.querySelector('.print-footer').style.display = 'none';
+    // Hide print-status spans
+    document.querySelectorAll('.print-status').forEach(function(el) {
+        el.style.display = 'none';
+    });
+});
+</script>
+{% endblock %}
+

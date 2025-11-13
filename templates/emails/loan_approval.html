@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approved - EduVeg</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #003366 0%, #001f3f 100%);
+            color: #FFE135;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .loan-details {
+            background: white;
+            border: 2px solid #003366;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .loan-details table {
+            width: 100%;
+        }
+        .loan-details td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .loan-details td:first-child {
+            font-weight: bold;
+            width: 40%;
+        }
+        .success-badge {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .button {
+            display: inline-block;
+            background: #003366;
+            color: #FFE135;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Loan Approved!</h1>
+    </div>
+    <div class="content">
+        <h2>Hello {{ user.full_name or user.email }}!</h2>
+        {% if custom_message_body %}
+            <div class="custom-message">
+                {{ custom_message_body|safe }}
+            </div>
+        {% else %}
+            <p>Great news! Your loan application has been approved.</p>
+        {% endif %}
+        <div class="success-badge">✓ Loan Approved</div>
+        
+        <div class="loan-details">
+            <h3>Loan Details</h3>
+            <table>
+                <tr>
+                    <td>Loan Number:</td>
+                    <td><strong>{{ loan.loan_number }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Student:</td>
+                    <td>{{ loan.student.full_name }}</td>
+                </tr>
+                <tr>
+                    <td>School:</td>
+                    <td>{{ loan.school.name }}</td>
+                </tr>
+                <tr>
+                    <td>Loan Amount:</td>
+                    <td><strong>₦{{ "{:,.2f}".format(loan.loan_amount) }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Interest Rate:</td>
+                    <td>{{ "{:.2f}".format(loan.interest_rate) }}%</td>
+                </tr>
+                <tr>
+                    <td>Total Amount:</td>
+                    <td><strong>₦{{ "{:,.2f}".format(loan.total_amount) }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Installment Count:</td>
+                    <td>{{ loan.installment_count }} months</td>
+                </tr>
+                <tr>
+                    <td>Monthly Installment:</td>
+                    <td><strong>₦{{ "{:,.2f}".format(loan.installment_amount) }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Due Date:</td>
+                    <td>{{ loan.due_date.strftime('%B %d, %Y') if loan.due_date else 'N/A' }}</td>
+                </tr>
+                <tr>
+                    <td>Approval Date:</td>
+                    <td>{{ loan.approval_date.strftime('%B %d, %Y %I:%M %p') if loan.approval_date else 'N/A' }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        {% if not custom_message_body %}
+            <p><strong>Next Steps:</strong></p>
+            <ul>
+                <li>Your loan will be disbursed shortly</li>
+                <li>You will receive a notification once the loan is disbursed</li>
+                <li>You can start making payments once the loan is active</li>
+                <li>Payments can be made in {{ loan.installment_count }} monthly installments of ₦{{ "{:,.2f}".format(loan.installment_amount) }}</li>
+            </ul>
+            
+            <p style="text-align: center;">
+                <a href="{{ url_for('loans.view', loan_id=loan.id, _external=True) }}" class="button">View Loan Details</a>
+            </p>
+            
+            <p>If you have any questions about your loan, please contact our support team.</p>
+            <p>Best regards,<br>The EduVeg Team</p>
+        {% endif %}
+    </div>
+    <div class="footer">
+        <p>&copy; 2024 EduVeg. All rights reserved.</p>
+        <p>This is an automated email. Please do not reply to this message.</p>
+    </div>
+</body>
+</html>
+

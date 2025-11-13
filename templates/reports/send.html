@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Send Report via Email - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-envelope-paper"></i> Send Report via Email</h2>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Reports
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Send Report</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('reports.send_report') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label class="form-label" for="recipient_email">Recipient Email <span class="text-danger">*</span></label>
+                        {{ form.recipient_email(class_='form-control', id='recipient_email') }}
+                        {% if form.recipient_email.errors %}
+                            <div class="text-danger small">{{ form.recipient_email.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Email address where the report will be sent</small>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="report_type">Report Type <span class="text-danger">*</span></label>
+                            {{ form.report_type(class_='form-select', id='report_type') }}
+                            {% if form.report_type.errors %}
+                                <div class="text-danger small">{{ form.report_type.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="format">Format <span class="text-danger">*</span></label>
+                            {{ form.format(class_='form-select', id='format') }}
+                            {% if form.format.errors %}
+                                <div class="text-danger small">{{ form.format.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" for="subject">Email Subject</label>
+                        {{ form.subject(class_='form-control', id='subject') }}
+                        {% if form.subject.errors %}
+                            <div class="text-danger small">{{ form.subject.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Leave empty to use default subject</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" for="message">Email Message (Optional)</label>
+                        {{ form.message(class_='form-control', id='message') }}
+                        {% if form.message.errors %}
+                            <div class="text-danger small">{{ form.message.errors[0] }}</div>
+                        {% endif %}
+                        <small class="text-muted">Optional custom message to include in the email</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> The report will be generated and sent as an attachment to the specified email address.
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Send Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Available Reports</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <strong>Payments Report</strong><br>
+                        <small class="text-muted">All payment transactions</small>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Schools Report</strong><br>
+                        <small class="text-muted">List of all schools</small>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Students Report</strong><br>
+                        <small class="text-muted">List of all students</small>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Parents/Users Report</strong><br>
+                        <small class="text-muted">List of all parents and users</small>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Loans Report</strong><br>
+                        <small class="text-muted">List of all loans</small>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Service Fees Report</strong><br>
+                        <small class="text-muted">List of all service fee payments</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

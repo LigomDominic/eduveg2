@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Students Report - EduVeg{% endblock %}
+
+{% block content %}
+<div class="print-header">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Students Report</h1>
+    <p>School Fee Lending Platform</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Students Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tr>
+                <th width="200">Total Students:</th>
+                <td><strong>{{ total_students }}</strong></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Students List</h5>
+    </div>
+    <div class="card-body">
+        {% if students %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>School</th>
+                        <th>Class Level</th>
+                        <th>Academic Session</th>
+                        <th>Date of Birth</th>
+                        {% if current_user.role == 'admin' %}
+                            <th>Parent/Guardian</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><strong>{{ student.full_name }}</strong></td>
+                        <td>{{ student.school.name }}</td>
+                        <td>{{ student.class_level }}</td>
+                        <td>{{ student.academic_session }}</td>
+                        <td>{{ student.date_of_birth.strftime('%Y-%m-%d') if student.date_of_birth else '-' }}</td>
+                        {% if current_user.role == 'admin' %}
+                            <td>{{ student.parent.full_name }}</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No students found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-footer">
+    <p>This is a computer-generated report. For inquiries, contact EduVeg support.</p>
+</div>
+
+<script>
+window.onload = function() {
+    window.print();
+};
+</script>
+{% endblock %}
+

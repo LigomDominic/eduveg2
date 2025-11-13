@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Loans Report - EduVeg{% endblock %}
+
+{% block content %}
+<div class="print-header">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Loans Report</h1>
+    <p>School Fee Lending Platform</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Loans Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tr>
+                <th width="200">Total Loans:</th>
+                <td><strong>{{ total_loans }}</strong></td>
+            </tr>
+            <tr>
+                <th>Active Loans:</th>
+                <td><strong>{{ active_loans }}</strong></td>
+            </tr>
+            <tr>
+                <th>Total Loan Amount:</th>
+                <td class="currency"><strong>₦{{ "{:,.2f}".format(total_amount) }}</strong></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Loans List</h5>
+    </div>
+    <div class="card-body">
+        {% if loans %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Loan Number</th>
+                        <th>User</th>
+                        <th>Student</th>
+                        <th>School</th>
+                        <th>Loan Amount</th>
+                        <th>Total Amount</th>
+                        <th>Installments</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                    <tr>
+                        <td><strong>{{ loan.loan_number }}</strong></td>
+                        <td>{{ loan.user.full_name }}</td>
+                        <td>{{ loan.student.full_name }}</td>
+                        <td>{{ loan.school.name }}</td>
+                        <td class="currency">₦{{ "{:,.2f}".format(loan.loan_amount) }}</td>
+                        <td class="currency">₦{{ "{:,.2f}".format(loan.total_amount) }}</td>
+                        <td>{{ loan.installment_count }} months</td>
+                        <td><span class="badge status-{{ loan.status }}">{{ loan.status|title }}</span></td>
+                        <td>{{ loan.application_date.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No loans found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-footer">
+    <p>This is a computer-generated report. For inquiries, contact EduVeg support.</p>
+</div>
+
+<script>
+window.onload = function() {
+    window.print();
+};
+</script>
+{% endblock %}
+

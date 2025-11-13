@@ -1,0 +1,513 @@
+/* EduVeg Custom Styles - Deep Blue & Lemon Theme */
+:root {
+    --primary-color: #003366; /* Deep Blue */
+    --primary-light: #004d99;
+    --primary-dark: #001f3f;
+    --lemon-color: #FFE135; /* Lemon */
+    --lemon-light: #FFF59D;
+    --lemon-dark: #FDD835;
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #0dcaf0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f4f8;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.navbar-brand img {
+    opacity: 0.95;
+    transition: opacity 0.3s ease;
+}
+
+.navbar-brand:hover img {
+    opacity: 1;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+}
+
+.stat-card {
+    border-left: 4px solid var(--primary-color);
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.stat-card.success {
+    border-left-color: var(--success-color);
+}
+
+.stat-card.warning {
+    border-left-color: var(--warning-color);
+}
+
+.stat-card.danger {
+    border-left-color: var(--danger-color);
+}
+
+.stat-card.info {
+    border-left-color: var(--info-color);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.stat-card.lemon {
+    border-left-color: var(--lemon-color);
+}
+
+.stat-card.lemon .stat-value {
+    color: var(--lemon-dark);
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn {
+    border-radius: 0.375rem;
+    font-weight: 500;
+}
+
+.table {
+    background-color: #fff;
+}
+
+.table thead {
+    background-color: #f8f9fa;
+}
+
+.badge {
+    padding: 0.35em 0.65em;
+    font-weight: 500;
+}
+
+.status-pending {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.status-approved, .status-active, .status-paid, .status-completed {
+    background-color: #198754;
+    color: #fff;
+}
+
+.status-rejected, .status-failed, .status-defaulted {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control, .form-select {
+    border-radius: 0.375rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 51, 102, 0.25);
+}
+
+.page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #212529;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.currency {
+    font-weight: 600;
+    color: var(--success-color);
+}
+
+/* Deep Blue & Lemon Theme Overrides */
+.navbar-dark.bg-primary {
+    background-color: var(--primary-color) !important;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: white;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.btn-info {
+    background-color: var(--info-color);
+    border-color: var(--info-color);
+    color: var(--primary-dark);
+}
+
+.btn-warning {
+    background-color: var(--lemon-color);
+    border-color: var(--lemon-color);
+    color: var(--primary-dark);
+}
+
+.btn-warning:hover, .btn-warning:focus {
+    background-color: var(--lemon-dark);
+    border-color: var(--lemon-dark);
+    color: var(--primary-dark);
+}
+
+.card .card-header {
+    background: linear-gradient(to right, var(--primary-color), var(--primary-light));
+    color: white;
+    border-bottom: none;
+    font-weight: 600;
+}
+
+.page-title {
+    color: var(--primary-color);
+}
+
+.navbar-brand {
+    color: var(--lemon-color) !important;
+    font-weight: bold;
+}
+
+.nav-link:hover {
+    color: var(--lemon-color) !important;
+}
+
+.badge.bg-primary {
+    background-color: var(--primary-color) !important;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    border-color: var(--primary-color);
+    color: var(--primary-dark);
+}
+
+.alert-warning {
+    background-color: #fff9c4;
+    border-color: var(--lemon-color);
+    color: var(--primary-dark);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+/* Print Styles */
+@media print {
+    /* Hide all UI elements and show only content */
+    body {
+        background-color: white;
+        font-size: 12pt;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    /* Hide navigation, headers, footers, and UI elements */
+    .navbar,
+    .btn,
+    .action-buttons,
+    .no-print,
+    footer,
+    .footer,
+    .breadcrumb,
+    .alert,
+    .flash-messages,
+    .pagination,
+    .page-header,
+    .form-control,
+    .form-select,
+    .input-group,
+    .dropdown,
+    .dropdown-menu,
+    .nav-tabs,
+    .nav-pills,
+    .badge:not(.print-badge),
+    .btn-group,
+    .btn-toolbar,
+    .modal,
+    .modal-backdrop,
+    .sidebar,
+    .aside,
+    .print-hide,
+    .d-print-none {
+        display: none !important;
+    }
+    
+    /* Hide all buttons and interactive elements */
+    button:not(.print-button),
+    .btn,
+    a.btn,
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    .print-btn {
+        display: none !important;
+    }
+    
+    /* Show only main content */
+    main,
+    .main-content,
+    .content,
+    .container,
+    .container-fluid {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+    
+    /* Remove shadows for print */
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+    
+    /* Remove colored backgrounds except for essential elements */
+    body,
+    .container,
+    .container-fluid,
+    main {
+        background: white !important;
+    }
+    
+    /* Keep only essential borders */
+    .card {
+        border: 1px solid #ddd;
+        box-shadow: none;
+        page-break-inside: avoid;
+        background: white !important;
+        margin-bottom: 15pt;
+    }
+    
+    .card-header {
+        background: #f8f9fa !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000;
+    }
+    
+    /* Ensure content is visible */
+    .card-body {
+        background: white !important;
+        padding: 10pt;
+    }
+    
+    .table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    
+    .table th, .table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+    }
+    
+    .table thead {
+        background-color: #f8f9fa !important;
+    }
+    
+    .badge {
+        border: 1px solid #000;
+        padding: 2px 6px;
+    }
+    
+    /* Show print-specific status text */
+    .print-status {
+        display: inline !important;
+        font-weight: bold;
+    }
+    
+    /* Show badge text content during print by making badges visible in tables */
+    table .badge,
+    .table .badge,
+    td .badge,
+    th .badge {
+        display: inline-block !important;
+        border: 1px solid #000;
+        padding: 2px 6px;
+        background: #f8f9fa !important;
+        color: #000 !important;
+        font-weight: bold;
+    }
+    
+    .page-title {
+        color: #000 !important;
+        font-size: 18pt;
+        margin-bottom: 10pt;
+    }
+    
+    .print-header {
+        text-align: center;
+        margin-bottom: 20pt;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10pt;
+        page-break-inside: avoid;
+    }
+    
+    .print-header h1 {
+        margin: 0;
+        font-size: 20pt;
+    }
+    
+    .print-header p {
+        margin: 5pt 0;
+        font-size: 10pt;
+    }
+    
+    .print-logo {
+        display: block;
+        margin: 0 auto 10pt;
+        max-width: 200px;
+        height: auto;
+    }
+    
+    /* Ensure QR codes are visible in print */
+    img[alt*="QR Code"],
+    img[alt*="qr code"] {
+        display: block !important;
+        max-width: 150px !important;
+        margin: 10px auto !important;
+        page-break-inside: avoid;
+    }
+    
+    .print-footer {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        text-align: center;
+        font-size: 9pt;
+        border-top: 1px solid #ddd;
+        padding-top: 5pt;
+    }
+    
+    .print-date {
+        text-align: right;
+        font-size: 9pt;
+        margin-bottom: 10pt;
+    }
+    
+    /* Page setup */
+    @page {
+        margin: 1.5cm;
+        size: A4;
+    }
+    
+    /* Links */
+    a {
+        color: #000;
+        text-decoration: none;
+    }
+    
+    a[href]:after {
+        content: ""; /* Remove URL after links */
+    }
+    
+    /* Currency and text colors */
+    .currency {
+        color: #000 !important;
+    }
+    
+    /* Remove colors and keep black text */
+    .text-primary,
+    .text-success,
+    .text-danger,
+    .text-warning,
+    .text-info {
+        color: #000 !important;
+    }
+    
+    /* Ensure tables print well */
+    .table-responsive {
+        overflow: visible !important;
+    }
+    
+    /* Remove unnecessary spacing */
+    .mt-5,
+    .mb-5,
+    .my-5 {
+        margin-top: 10pt !important;
+        margin-bottom: 10pt !important;
+    }
+    
+    /* Show print-specific elements */
+    .print-only {
+        display: block !important;
+    }
+    
+    /* Hide images that aren't logos */
+    img:not(.print-logo) {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    /* Ensure proper page breaks */
+    .page-break-before {
+        page-break-before: always;
+    }
+    
+    .page-break-after {
+        page-break-after: always;
+    }
+    
+    .no-page-break {
+        page-break-inside: avoid;
+    }
+}
+

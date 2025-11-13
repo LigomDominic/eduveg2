@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Service Fees Report - EduVeg{% endblock %}
+
+{% block content %}
+<div class="print-header">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Service Fees Report</h1>
+    <p>School Fee Lending Platform</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Service Fees Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tr>
+                <th width="200">Total Service Fees:</th>
+                <td><strong>{{ total_fees }}</strong></td>
+            </tr>
+            <tr>
+                <th>Pending Approvals:</th>
+                <td><strong>{{ pending_count }}</strong></td>
+            </tr>
+            <tr>
+                <th>Total Amount (Paid):</th>
+                <td class="currency"><strong>₦{{ "{:,.2f}".format(total_amount) }}</strong></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Service Fees List</h5>
+    </div>
+    <div class="card-body">
+        {% if service_fees %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Transaction Reference</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Paid At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee in service_fees %}
+                    <tr>
+                        <td><strong>{{ fee.transaction_reference }}</strong></td>
+                        <td>{{ fee.user.full_name }}</td>
+                        <td>{{ fee.user.email }}</td>
+                        <td class="currency">₦{{ "{:,.2f}".format(fee.amount) }}</td>
+                        <td>{{ fee.payment_method|replace('_', ' ')|title if fee.payment_method else 'N/A' }}</td>
+                        <td><span class="badge status-{{ fee.status }}">{{ fee.status|title }}</span></td>
+                        <td>{{ fee.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ fee.paid_at.strftime('%Y-%m-%d') if fee.paid_at else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No service fees found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-footer">
+    <p>This is a computer-generated report. For inquiries, contact EduVeg support.</p>
+</div>
+
+<script>
+window.onload = function() {
+    window.print();
+};
+</script>
+{% endblock %}
+

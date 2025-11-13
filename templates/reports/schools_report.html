@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Schools Report - EduVeg{% endblock %}
+
+{% block content %}
+<div class="print-header">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Schools Report</h1>
+    <p>School Fee Lending Platform</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Schools Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tr>
+                <th width="200">Total Schools:</th>
+                <td><strong>{{ total_schools }}</strong></td>
+            </tr>
+            <tr>
+                <th>Active Schools:</th>
+                <td><strong>{{ active_schools }}</strong></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Schools List</h5>
+    </div>
+    <div class="card-body">
+        {% if schools %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>School Name</th>
+                        <th>School Code</th>
+                        <th>Address</th>
+                        <th>State</th>
+                        <th>LGA</th>
+                        <th>Type</th>
+                        <th>Curriculum</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for school in schools %}
+                    <tr>
+                        <td><strong>{{ school.name }}</strong></td>
+                        <td>{{ school.school_code }}</td>
+                        <td>{{ school.address }}</td>
+                        <td>{{ school.state }}</td>
+                        <td>{{ school.lga or '-' }}</td>
+                        <td>{{ school.school_type }}</td>
+                        <td>{{ school.curriculum }}</td>
+                        <td>
+                            {% if school.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No schools found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-footer">
+    <p>This is a computer-generated report. For inquiries, contact EduVeg support.</p>
+</div>
+
+<script>
+window.onload = function() {
+    window.print();
+};
+</script>
+{% endblock %}
+

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Service Fee Payments - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-receipt"></i> Service Fee Payments</h2>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Status Filter Tabs -->
+<div class="card mb-4">
+    <div class="card-body">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" href="{{ url_for('payments.list_service_fees', status='all') }}">
+                    All <span class="badge bg-secondary">{{ total_count }}</span>
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}" href="{{ url_for('payments.list_service_fees', status='pending') }}">
+                    Pending <span class="badge bg-warning">{{ pending_count }}</span>
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {% if status_filter == 'paid' %}active{% endif %}" href="{{ url_for('payments.list_service_fees', status='paid') }}">
+                    Paid <span class="badge bg-success">{{ paid_count }}</span>
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {% if status_filter == 'failed' %}active{% endif %}" href="{{ url_for('payments.list_service_fees', status='failed') }}">
+                    Failed <span class="badge bg-danger">{{ failed_count }}</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Service Fees Table -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-list-ul"></i> Service Fee Payments</h5>
+    </div>
+    <div class="card-body">
+        {% if service_fees %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Transaction Reference</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Paid At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for service_fee in service_fees %}
+                        <tr>
+                            <td><strong>{{ service_fee.transaction_reference }}</strong></td>
+                            <td>{{ service_fee.user.full_name }}</td>
+                            <td><small class="text-muted">{{ service_fee.user.email }}</small></td>
+                            <td class="currency"><strong>₦{{ "{:,.2f}".format(service_fee.amount) }}</strong></td>
+                            <td>{{ service_fee.payment_method|replace('_', ' ')|title if service_fee.payment_method else 'N/A' }}</td>
+                            <td>
+                                <span class="badge status-{{ service_fee.status }}">
+                                    {{ service_fee.status|title }}
+                                </span>
+                            </td>
+                            <td>{{ service_fee.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                {% if service_fee.paid_at %}
+                                    {{ service_fee.paid_at.strftime('%Y-%m-%d %H:%M') }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('payments.view_service_fee', fee_id=service_fee.id) }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>No service fee payments found</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if status_filter == 'pending' and pending_count > 0 %}
+<div class="alert alert-warning mt-3" role="alert">
+    <i class="bi bi-exclamation-triangle"></i> <strong>Important:</strong> Users cannot apply for loans until their service fee payment is approved. Please review and approve pending service fee payments.
+</div>
+{% endif %}
+{% endblock %}
+

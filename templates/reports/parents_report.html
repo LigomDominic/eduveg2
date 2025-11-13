@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Parents/Users Report - EduVeg{% endblock %}
+
+{% block content %}
+<div class="print-header">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Parents/Users Report</h1>
+    <p>School Fee Lending Platform</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Users Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tr>
+                <th width="200">Total Parents:</th>
+                <td><strong>{{ total_parents }}</strong></td>
+            </tr>
+            <tr>
+                <th>Active Parents:</th>
+                <td><strong>{{ active_parents }}</strong></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Parents/Users List</h5>
+    </div>
+    <div class="card-body">
+        {% if parents %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for parent in parents %}
+                    <tr>
+                        <td><strong>{{ parent.full_name }}</strong></td>
+                        <td>{{ parent.email }}</td>
+                        <td>{{ parent.phone }}</td>
+                        <td>{{ parent.address or '-' }}</td>
+                        <td>{{ parent.city or '-' }}</td>
+                        <td>{{ parent.state or '-' }}</td>
+                        <td>
+                            {% if parent.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ parent.created_at.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No parents found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-footer">
+    <p>This is a computer-generated report. For inquiries, contact EduVeg support.</p>
+</div>
+
+<script>
+window.onload = function() {
+    window.print();
+};
+</script>
+{% endblock %}
+

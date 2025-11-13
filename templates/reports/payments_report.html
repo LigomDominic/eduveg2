@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Payments Report - EduVeg{% endblock %}
+
+{% block content %}
+<div class="print-header">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EduVeg Logo" class="print-logo">
+    <h1>EduVeg - Payments Report</h1>
+    <p>School Fee Lending Platform</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Payments Summary</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tr>
+                <th width="200">Total Payments:</th>
+                <td><strong>{{ payments|length }}</strong></td>
+            </tr>
+            <tr>
+                <th>Total Amount:</th>
+                <td class="currency"><strong>₦{{ "{:,.2f}".format(total_amount) }}</strong></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Payments List</h5>
+    </div>
+    <div class="card-body">
+        {% if payments %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Payment Reference</th>
+                        <th>Loan Number</th>
+                        <th>User</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.payment_reference }}</td>
+                        <td>{{ payment.loan.loan_number }}</td>
+                        <td>{{ payment.loan.user.full_name }}</td>
+                        <td class="currency">₦{{ "{:,.2f}".format(payment.amount) }}</td>
+                        <td>{{ payment.payment_method|replace('_', ' ')|title if payment.payment_method else 'N/A' }}</td>
+                        <td><span class="badge status-{{ payment.status }}">{{ payment.status|title }}</span></td>
+                        <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No payments found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="print-footer">
+    <p>This is a computer-generated report. For inquiries, contact EduVeg support.</p>
+</div>
+
+<script>
+window.onload = function() {
+    window.print();
+};
+</script>
+{% endblock %}
+

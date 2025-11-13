@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Students - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-people"></i> Students</h2>
+    <div class="action-buttons">
+        <button onclick="window.print()" class="btn btn-info">
+            <i class="bi bi-printer"></i> Print List
+        </button>
+        <a href="{{ url_for('reports.students_report') }}" class="btn btn-secondary" target="_blank">
+            <i class="bi bi-file-earmark-text"></i> Print Report
+        </a>
+        {% if current_user.role == 'admin' or (current_user.role == 'parent' and (not app_settings or app_settings.parent_can_manage_students)) %}
+            <a href="{{ url_for('students.add') }}" class="btn btn-primary">
+                <i class="bi bi-plus"></i> Add Student
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>School</th>
+                            <th>Class Level</th>
+                            <th>Academic Session</th>
+                            {% if current_user.role == 'admin' %}
+                                <th>Parent</th>
+                            {% endif %}
+                            <th class="no-print">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td><a href="{{ url_for('students.view', student_id=student.id) }}">{{ student.full_name }}</a></td>
+                            <td>{{ student.school.name }}</td>
+                            <td>{{ student.class_level }}</td>
+                            <td>{{ student.academic_session }}</td>
+                            {% if current_user.role == 'admin' %}
+                                <td>{{ student.parent.full_name }}</td>
+                            {% endif %}
+                            <td class="no-print">
+                                <a href="{{ url_for('students.view', student_id=student.id) }}" class="btn btn-sm btn-info">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>No students found</p>
+                {% if current_user.role == 'admin' or (current_user.role == 'parent' and (not app_settings or app_settings.parent_can_manage_students)) %}
+                    <a href="{{ url_for('students.add') }}" class="btn btn-primary mt-3">Add Your First Student</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

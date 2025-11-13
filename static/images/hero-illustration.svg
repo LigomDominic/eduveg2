@@ -1,0 +1,17 @@
+<svg width="480" height="360" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE135" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFB703" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="400" height="240" rx="24" fill="#0f1f3d" opacity="0.95"/>
+  <rect x="60" y="70" width="180" height="150" rx="16" fill="#1b325a"/>
+  <rect x="250" y="70" width="150" height="90" rx="16" fill="#1b325a"/>
+  <rect x="250" y="170" width="150" height="50" rx="12" fill="#1b325a"/>
+  <circle cx="150" cy="145" r="45" fill="url(#grad)" opacity="0.95"/>
+  <rect x="280" y="95" width="90" height="18" rx="9" fill="#FFE135" opacity="0.85"/>
+  <rect x="280" y="125" width="70" height="12" rx="6" fill="#FFE135" opacity="0.65"/>
+  <rect x="110" y="220" width="260" height="40" rx="20" fill="#0066cc" opacity="0.45"/>
+  <text x="240" y="305" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFE135" text-anchor="middle">EduVeg</text>
+</svg>

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}School Details - EduVeg{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title"><i class="bi bi-building"></i> School Details</h2>
+    <div class="action-buttons">
+        {% if current_user.role == 'admin'
+              or (current_user.role == 'school_admin'
+                  and school.school_admin_id == current_user.id
+                  and (not app_settings or app_settings.school_admin_can_manage_school)) %}
+            <a href="{{ url_for('schools.edit', school_id=school.id) }}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+        {% endif %}
+        <a href="{{ url_for('schools.index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Schools
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>School Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th width="200">Name:</th>
+                        <td><strong>{{ school.name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>School Code:</th>
+                        <td>{{ school.school_code }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ school.address }}</td>
+                    </tr>
+                    <tr>
+                        <th>State:</th>
+                        <td>{{ school.state }}</td>
+                    </tr>
+                    {% if school.lga %}
+                    <tr>
+                        <th>LGA:</th>
+                        <td>{{ school.lga }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <th>School Type:</th>
+                        <td>{{ school.school_type }}</td>
+                    </tr>
+                    <tr>
+                        <th>Curriculum:</th>
+                        <td>{{ school.curriculum }}</td>
+                    </tr>
+                    {% if school.phone %}
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ school.phone }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if school.email %}
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ school.email }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if school.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Registered:</th>
+                        <td>{{ school.created_at.strftime('%B %d, %Y') }}</td>
+                    </tr>
+                    {% if current_user.role == 'admin' %}
+                    <tr>
+                        <th>School Administrator:</th>
+                        <td>
+                            {% if school_admin %}
+                                <strong>{{ school_admin.full_name }}</strong> ({{ school_admin.email }})
+                            {% else %}
+                                <span class="text-muted">Not assigned</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+    {% if current_user.role == 'admin' %}
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Assign School Administrator</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('schools.assign_admin', school_id=school.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="mb-3">
+                        <label class="form-label">Select Administrator:</label>
+                        <select name="admin_user_id" class="form-select">
+                            <option value="">-- Remove Administrator --</option>
+                            {% if available_admins %}
+                                {% for admin in available_admins %}
+                                    <option value="{{ admin.id }}" {% if school_admin and school_admin.id == admin.id %}selected{% endif %}>
+                                        {{ admin.full_name }} ({{ admin.email }}) - {{ admin.role|title }}
+                                    </option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-person-check"></i> Assign Administrator
+                    </button>
+                </form>
+                {% if school_admin %}
+                <div class="alert alert-info mt-3">
+                    <small><i class="bi bi-info-circle"></i> The assigned user will have access to the school portal and can view all students and loans for this school.</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

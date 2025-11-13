@@ -1,0 +1,15 @@
+<svg width="200" height="60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#003366;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#001f3f;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background rectangle -->
+  <rect width="200" height="60" fill="url(#grad1)" rx="5"/>
+  <!-- Graduation cap icon -->
+  <circle cx="30" cy="30" r="12" fill="#FFE135"/>
+  <path d="M 30 20 L 30 30 L 25 28 L 35 28 Z" fill="#003366"/>
+  <!-- EduVeg text -->
+  <text x="100" y="35" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#FFE135" text-anchor="middle">EduVeg</text>
+</svg>
